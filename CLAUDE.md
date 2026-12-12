@@ -15,6 +15,9 @@ cross-domain models, local-LLM chatbot and published findings. Decisions:
 - Secrets scan before commit: `uv run pre-commit run --all-files`
 - Dev data and semantic layer: `uv run insights synth && uv run insights build`, then
   `uv run insights query --metrics net_spend --group-by metric_time__month`
+- Metrics API: `uv run insights serve` (127.0.0.1 or `--socket`, never another address).
+  Contract: `docs/api-contract.md`; allowlist: `src/insights/api/catalog.py`. Errors name
+  fields and codes, never values or SQL; never log request bodies or results.
 - `insights.semantic` is the only module that imports dbt or MetricFlow (ADR 014). Build
   and query in separate processes; queries use the read-only `serve` target.
 

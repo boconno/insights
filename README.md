@@ -92,6 +92,7 @@ uv run pre-commit install   # secrets scan and lint on every commit
 uv run insights synth       # synthetic contract marts in out/synthetic/<domain>/<mart>.parquet
 uv run insights build       # semantic layer: dbt views over the Parquet, in out/insights.duckdb
 uv run insights query --metrics net_spend,purchases --group-by metric_time__month,spend__category_group
+uv run insights serve       # metrics API on 127.0.0.1:8765 (contract: docs/api-contract.md)
 ```
 
 The domain contracts this repo consumes are copied into [`contracts/`](contracts/README.md).

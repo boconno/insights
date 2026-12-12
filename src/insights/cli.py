@@ -36,6 +36,48 @@ def _query(args: argparse.Namespace) -> None:
         print("\t".join("" if v is None else str(v) for v in row))
 
 
+def bind_socket(path: Path):
+    """A listening Unix socket at `path`, mode 0660, replacing a stale one."""
+    import os
+    import socket
+    import stat
+
+    if path.exists() or path.is_symlink():
+        if not stat.S_ISSOCK(path.lstat().st_mode):
+            raise SystemExit(f"refusing to replace {path}: not a socket")
+        path.unlink()
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    old = os.umask(0o177)  # never world- or group-writable while it's being created
+    try:
+        sock.bind(str(path))
+    finally:
+        os.umask(old)
+    os.chmod(path, 0o660)
+    sock.listen(64)
+    return sock
+
+
+def _serve(args: argparse.Namespace) -> None:
+    """Serve the metrics API on 127.0.0.1 or a Unix socket, never on another address."""
+    import logging
+
+    import uvicorn
+
+    from insights.api.app import create_app
+
+    # dbt and MetricFlow log generated SQL at debug level; keep them quiet in the server.
+    for name in ("dbt", "metricflow", "dbt_metricflow"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+    if args.socket:
+        # uvicorn's own `uds` option makes the socket world-writable (0666), so bind it
+        # here: owner and group may connect (the SSH tunnel's login is in the group).
+        sock = bind_socket(args.socket)
+        app = create_app(on_shutdown=lambda: args.socket.unlink(missing_ok=True))
+        uvicorn.run(app, fd=sock.fileno(), log_level="info")
+    else:
+        uvicorn.run(create_app(), host="127.0.0.1", port=args.port, log_level="info")
+
+
 def _csv(value: str) -> list[str]:
     return [v.strip() for v in value.split(",") if v.strip()]
 
@@ -56,6 +98,11 @@ def main(argv: list[str] | None = None) -> None:
     query.add_argument("--group-by", type=_csv, default=[], help="e.g. metric_time__month")
     query.add_argument("--limit", type=int)
     query.set_defaults(func=_query)
+    serve = sub.add_parser("serve", help="serve the read-only metrics API (127.0.0.1 only)")
+    where = serve.add_mutually_exclusive_group()
+    where.add_argument("--port", type=int, default=8765, help="TCP port on 127.0.0.1")
+    where.add_argument("--socket", type=Path, help="Unix socket path instead of TCP")
+    serve.set_defaults(func=_serve)
     args = parser.parse_args(argv)
     args.func(args)
 

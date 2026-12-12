@@ -1,37 +1,12 @@
 """The semantic layer builds on synthetic data and its metrics equal direct SQL (ADR 004)."""
 
-import subprocess
-import sys
 from datetime import date
 from decimal import Decimal
 
 import duckdb
 import pytest
 
-from insights.contracts import load_contract
-from insights.synthetic import amex
-from insights.synthetic.write import write_parquet
-
 pytestmark = pytest.mark.slow
-
-
-@pytest.fixture(scope="module")
-def built(tmp_path_factory):
-    root = tmp_path_factory.mktemp("semantic")
-    contract = load_contract("amex", "fct_daily_spend_by_category")
-    parquet = write_parquet(contract, amex.generate(date(2026, 1, 1), 200, seed=11), root / "pq")
-    mp = pytest.MonkeyPatch()
-    mp.setenv("INSIGHTS_PARQUET_ROOT", str(root / "pq"))
-    mp.setenv("INSIGHTS_DUCKDB_DIR", str(root))
-    # Build in a separate process, as in production: dbt-duckdb keeps one database
-    # environment per process, so building here would leave a writable connection behind.
-    subprocess.run(
-        [sys.executable, "-c", "from insights.semantic import build; build()"], check=True
-    )
-    from insights.semantic import Metrics
-
-    yield Metrics(), parquet, root / "insights.duckdb"
-    mp.undo()
 
 
 def direct(parquet, sql):
@@ -40,12 +15,12 @@ def direct(parquet, sql):
 
 
 def test_catalogue(built):
-    metrics, _, _ = built
+    metrics = built.metrics
     assert metrics.names() == ["avg_purchase", "gross_spend", "net_spend", "purchases", "refunds"]
 
 
 def test_monthly_by_group_matches_direct_sql(built):
-    metrics, parquet, _ = built
+    metrics, parquet = built.metrics, built.parquet
     result = metrics.query(
         ["net_spend", "purchases"],
         group_by=["metric_time__month", "spend__category_group"],
@@ -67,7 +42,7 @@ def test_monthly_by_group_matches_direct_sql(built):
 
 
 def test_ratio_metric_and_time_window(built):
-    metrics, parquet, _ = built
+    metrics, parquet = built.metrics, built.parquet
     result = metrics.query(
         ["avg_purchase"],
         group_by=["spend__category"],
@@ -91,13 +66,13 @@ def test_ratio_metric_and_time_window(built):
 
 
 def test_queries_use_a_read_only_connection(built):
-    metrics, _, _ = built
+    metrics = built.metrics
     with pytest.raises(Exception, match="(?i)read.only"):
         metrics._sql.execute("CREATE TABLE insights.main.should_fail (x INTEGER)")
 
 
 def test_catalogue_holds_views_not_data(built):
-    metrics, _, _ = built
+    metrics = built.metrics
     tables = metrics._sql.query(
         "SELECT table_name, table_type FROM information_schema.tables"
         " WHERE table_catalog = 'insights'"

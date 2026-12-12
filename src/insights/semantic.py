@@ -25,6 +25,12 @@ def build(project_dir: Path = TRANSFORM_DIR) -> None:
         raise RuntimeError("dbt build failed") from result.exception
 
 
+def _as_datetime(value: date | datetime | None) -> datetime | None:
+    if value is None or isinstance(value, datetime):
+        return value
+    return datetime.combine(value, datetime.min.time())
+
+
 @dataclass(frozen=True)
 class Result:
     columns: list[str]
@@ -60,14 +66,21 @@ class Metrics:
     def names(self) -> list[str]:
         return sorted(m.name for m in self._engine.list_metrics())
 
+    def descriptions(self) -> dict[str, dict[str, str | None]]:
+        return {
+            m.name: {"label": m.label, "description": m.description}
+            for m in self._engine.list_metrics(include_dimensions=False)
+        }
+
     def query(
         self,
         metrics: list[str],
         group_by: list[str] | None = None,
         order_by: list[str] | None = None,
         limit: int | None = None,
-        start: date | None = None,
-        end: date | None = None,
+        start: date | datetime | None = None,
+        end: date | datetime | None = None,
+        where: list[str] | None = None,
     ) -> Result:
         from metricflow.engine.metricflow_engine import MetricFlowQueryRequest
 
@@ -76,8 +89,9 @@ class Metrics:
             group_by_names=group_by or [],
             order_by_names=order_by,
             limit=limit,
-            time_constraint_start=datetime.combine(start, datetime.min.time()) if start else None,
-            time_constraint_end=datetime.combine(end, datetime.min.time()) if end else None,
+            time_constraint_start=_as_datetime(start),
+            time_constraint_end=_as_datetime(end),
+            where_constraints=where or None,
         )
         df = self._engine.query(request).result_df
         return Result(columns=list(df.column_names), rows=[tuple(r) for r in df.rows])

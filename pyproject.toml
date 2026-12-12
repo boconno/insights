@@ -9,6 +9,8 @@ dependencies = [
     "dbt-duckdb>=1.11.1",
     "dbt-metricflow>=0.16.0",
     "duckdb>=2.0.1",
+    "fastapi>=0.168.0",
+    "uvicorn>=0.56.0",
 ]
 
 [project.scripts]
@@ -20,6 +22,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pre-commit>=4.7.0",
     "pytest>=9.1.1",
     "pyyaml>=6.0.4",
