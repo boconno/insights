@@ -5,6 +5,9 @@ description = "Consumer layer of a personal data platform: semantic layer, metri
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "dbt-core>=1.12.7,<1.13",
+    "dbt-duckdb>=1.11.1",
+    "dbt-metricflow>=0.16.0",
     "duckdb>=2.0.1",
 ]
 
@@ -32,3 +35,4 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["slow: builds the dbt project (seconds, not milliseconds)"]

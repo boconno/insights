@@ -13,6 +13,10 @@ cross-domain models, local-LLM chatbot and published findings. Decisions:
 
 - Tests: `uv run pytest` · lint: `uv run ruff check . && uv run ruff format --check .`
 - Secrets scan before commit: `uv run pre-commit run --all-files`
+- Dev data and semantic layer: `uv run insights synth && uv run insights build`, then
+  `uv run insights query --metrics net_spend --group-by metric_time__month`
+- `insights.semantic` is the only module that imports dbt or MetricFlow (ADR 014). Build
+  and query in separate processes; queries use the read-only `serve` target.
 
 ## Rules
 

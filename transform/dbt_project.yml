@@ -1,0 +1,15 @@
+name: insights
+version: "1.0.0"
+profile: insights
+model-paths: ["models"]
+clean-targets: ["target"]
+
+flags:
+  send_anonymous_usage_stats: false
+  require_yaml_configuration_for_mf_time_spines: true
+
+models:
+  insights:
+    # Views only: the DuckDB file is a catalogue over the domains' Parquet exports and
+    # holds no copy of their data (ADR 003).
+    +materialized: view

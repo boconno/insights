@@ -51,7 +51,7 @@ Development runs the same stack on synthetic data on a laptop or in CI
 | Ingestion | Dagster, one project per domain repo | [001](docs/adr/001-domain-storage.md) |
 | Storage | One DuckDB per domain, plus Parquet exports of contract marts | [001](docs/adr/001-domain-storage.md), [003](docs/adr/003-parquet-handoff.md) |
 | Transform | dbt staging → intermediate → marts, with enforced contracts | [002](docs/adr/002-dbt-model-contracts.md) |
-| Semantics | Each metric defined once, next to the models that feed it | [004](docs/adr/004-semantic-layer.md) |
+| Semantics | Each metric defined once, in this repo, over the domains' published marts | [004](docs/adr/004-semantic-layer.md), [014](docs/adr/014-semantic-layer-spike.md) |
 | Cross-domain | Day-grain joins and cross-domain metrics, in this repo | [006](docs/adr/006-consumer-project.md) |
 | Serving | One read-only metrics API, reached through an SSH tunnel | [005](docs/adr/005-metrics-api.md) |
 | Consumers | Dashboard and chatbot (real totals, memory only); website findings (relative only) | [009](docs/adr/009-chatbot.md), [010](docs/adr/010-public-data-policy.md), [013](docs/adr/013-published-findings.md) |
@@ -78,6 +78,7 @@ alternatives considered and consequences. Full index: [`docs/adr/`](docs/adr/REA
 | [011](docs/adr/011-packaging-and-ci.md) | systemd on the Pi, Docker Compose for the demo, CI on synthetic data |
 | [012](docs/adr/012-right-sized-tools.md) | Right-sized tools, and the triggers for scaling up |
 | [013](docs/adr/013-published-findings.md) | The website publishes findings: question, relative charts, approved takeaway |
+| [014](docs/adr/014-semantic-layer-spike.md) | Semantic models live in this repo, over the Parquet exports (spike results) |
 
 ## Development
 
@@ -89,6 +90,8 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run pre-commit install   # secrets scan and lint on every commit
 uv run insights synth       # synthetic contract marts in out/synthetic/<domain>/<mart>.parquet
+uv run insights build       # semantic layer: dbt views over the Parquet, in out/insights.duckdb
+uv run insights query --metrics net_spend,purchases --group-by metric_time__month,spend__category_group
 ```
 
 The domain contracts this repo consumes are copied into [`contracts/`](contracts/README.md).

@@ -1,0 +1,19 @@
+insights:
+  # dev builds the views. serve is what queries use: an empty in-memory database with the
+  # built catalogue attached READ_ONLY (dbt-duckdb opens its main `path` read-write, so
+  # read-only has to come from an attachment). The alias matches the file name, so the
+  # relation names dbt compiled (insights.main.*) resolve unchanged.
+  target: "{{ env_var('INSIGHTS_DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('INSIGHTS_DUCKDB_DIR', 'out') }}/insights.duckdb"
+      threads: 1
+    serve:
+      type: duckdb
+      path: ":memory:"
+      attach:
+        - path: "{{ env_var('INSIGHTS_DUCKDB_DIR', 'out') }}/insights.duckdb"
+          alias: insights
+          read_only: true
+      threads: 1

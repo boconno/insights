@@ -7,8 +7,8 @@ steps are in [`adr/`](adr/README.md).
 |---|---|---|---|---|
 | 1 | Commit the ADRs; scaffold this repo (uv, lint, tests, CI, secrets scan) | insights | Mac | done (7a791a1) |
 | 2 | Synthetic data generator, starting with amex's grain mart (radar and WHOOP join when their contracts exist, steps 9 and 10) | insights | Mac, CI | done |
-| 3 | MetricFlow spike, then semantic models and sensitivity tags in amex | amex-pipeline | Mac (synthetic) | next |
-| 4 | Model contracts and Parquet export of contract marts | amex-pipeline | Mac, then Pi | |
+| 3 | MetricFlow spike (ADR 014), then the semantic layer for amex metrics | insights | Mac (synthetic) | done |
+| 4 | Sensitivity tags and Parquet export of contract marts (model contracts already exist) | amex-pipeline | Mac, then Pi | next |
 | 5 | Metrics API with tests and its JSON contract | insights | Mac (synthetic) | |
 | 6 | Deploy the API on the Pi; onboard it to pipeline-monitor | insights | Pi | |
 | 7 | Per-project dashboard tabs reading the API | Mac app | Mac | |
@@ -25,4 +25,4 @@ steps are in [`adr/`](adr/README.md).
 |---|---|---|
 | First published finding | "Does poor sleep change next-day spending?", once about 90 nights are on record | step 12 |
 | TV genre vs heart rate | Start with genre vs that night's sleep and next-day HRV; live heart rate would need a new source (ADR 013) | TV findings |
-| MetricFlow on DuckDB and Pi memory | Spike in step 3; fallback is Boring Semantic Layer | step 3 |
+| MetricFlow memory on the Pi | About 180 MB on the Mac; measure on the Pi in step 6 | step 6 |

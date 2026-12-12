@@ -1,0 +1,61 @@
+version: 2
+
+# Spending metrics, defined once (ADR 004). Every reader (dashboard, chatbot, findings)
+# asks for these through the metrics API; nobody recomputes them.
+semantic_models:
+  - name: amex_daily_spend
+    description: Card spending per day and category.
+    model: ref('stg_amex__daily_spend')
+    defaults:
+      agg_time_dimension: spend_date
+    entities:
+      - name: spend
+        type: primary
+        expr: "cast(spend_date as varchar) || '|' || category"
+    dimensions:
+      - name: spend_date
+        type: time
+        type_params: {time_granularity: day}
+      - name: category
+        type: categorical
+      - name: category_group
+        type: categorical
+      - name: is_weekend
+        type: categorical
+        expr: "isodow(spend_date) >= 6"
+    measures:
+      - name: net_spend
+        agg: sum
+      - name: gross_spend
+        agg: sum
+      - name: refunds
+        agg: sum
+      - name: purchase_count
+        agg: sum
+
+metrics:
+  - name: net_spend
+    label: Net spend
+    description: Purchases minus refunds, USD. Can be negative in a period with large refunds.
+    type: simple
+    type_params: {measure: net_spend}
+  - name: gross_spend
+    label: Gross spend
+    description: Sum of purchases, USD.
+    type: simple
+    type_params: {measure: gross_spend}
+  - name: refunds
+    label: Refunds
+    description: Sum of refunds, USD, as a positive number.
+    type: simple
+    type_params: {measure: refunds}
+  - name: purchases
+    label: Purchases
+    description: Number of purchases. Often a better behaviour signal than dollars.
+    type: simple
+    type_params: {measure: purchase_count}
+  - name: avg_purchase
+    label: Average purchase
+    description: Gross spend divided by purchases, USD.
+    type: ratio
+    type_params: {numerator: gross_spend, denominator: purchases}

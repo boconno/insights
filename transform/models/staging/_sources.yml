@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: amex
+    description: >
+      amex-pipeline's contract marts, read from its Parquet export (ADR 003). Locally and
+      in CI these are synthetic (`insights synth`, ADR 007).
+    config:
+      external_location: "read_parquet('{{ env_var('INSIGHTS_PARQUET_ROOT', 'out/synthetic') }}/amex/{name}.parquet')"
+    tables:
+      - name: fct_daily_spend_by_category
+        description: Copy of the contract in contracts/amex/fct_daily_spend_by_category.json.

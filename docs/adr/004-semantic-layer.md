@@ -1,6 +1,7 @@
 # ADR 004: Semantic layer: metrics defined once in dbt (MetricFlow)
 
-- **Status:** Accepted (2026-12-12), pending a spike on DuckDB support and Pi memory use
+- **Status:** Accepted (2026-12-12). Where semantic models live: superseded by
+  [ADR 014](014-semantic-layer-spike.md), after the spike.
 
 ## Context
 

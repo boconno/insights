@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_amex__daily_spend
+    description: >
+      amex daily spend per category (dense: zeros included). Enforced contract mirrors
+      contracts/amex/fct_daily_spend_by_category.json, so a domain change fails here first.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: spend_date
+        data_type: date
+        constraints: [{type: not_null}]
+        meta: {sensitivity: internal}
+      - name: category
+        data_type: varchar
+        constraints: [{type: not_null}]
+        meta: {sensitivity: internal}
+      - name: category_group
+        data_type: varchar
+        meta: {sensitivity: internal}
+      - name: purchase_count
+        data_type: integer
+        meta: {sensitivity: internal}
+      - name: gross_spend
+        data_type: decimal(12,2)
+        meta: {sensitivity: internal}
+      - name: refunds
+        data_type: decimal(12,2)
+        meta: {sensitivity: internal}
+      - name: net_spend
+        data_type: decimal(12,2)
+        meta: {sensitivity: internal}

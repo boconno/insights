@@ -16,3 +16,9 @@ __pycache__/
 .env.*
 *.pem
 *_ed25519
+
+# dbt
+transform/target/
+transform/logs/
+logs/
+.user.yml
