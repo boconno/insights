@@ -1,0 +1,18 @@
+# Python / uv
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Data never belongs in this repo (ADR 007, 010): synthetic output is regenerated
+*.duckdb
+*.duckdb.wal
+*.parquet
+/data/
+/out/
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+*_ed25519

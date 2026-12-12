@@ -1,0 +1,38 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository.
+
+## Project
+
+The consumer layer over the Pi's domain pipelines: semantic layer, read-only metrics API,
+cross-domain models, local-LLM chatbot and published findings. Decisions:
+`docs/adr/` (read the index first). Progress: `docs/plan.md`. Python with uv (`uv add`,
+`uv run`; never `pip install`).
+
+## Commands
+
+- Tests: `uv run pytest` · lint: `uv run ruff check . && uv run ruff format --check .`
+- Secrets scan before commit: `uv run pre-commit run --all-files`
+
+## Rules
+
+- **Synthetic data only** in this repo, in tests and in development (ADR 007). Real data
+  stays on the Pi; API responses on the Mac are held in memory only, never written,
+  cached or logged.
+- **Public output is relative only** (ADR 010): no units, baseline never published,
+  weekly or coarser with spikes capped, at least 14 days delayed, small buckets dropped,
+  owner-approved. Never commit data, only code and approved wording.
+- The chatbot and the LLM never write SQL and never see rows or merchant text (ADR 009,
+  013). Statistics are computed in code.
+- Read domains only through their published contracts (Parquet exports, semantic
+  models); never open another repo's database or touch its services (ADR 003, 006).
+- Each step is one reviewed commit; stop for approval before committing.
+
+## Security
+
+- Raspberry Pi: follow `~/.claude/CLAUDE.md` and the `pi-security` skill. The user runs
+  every command on the Pi; give exact commands and say which output is safe to paste.
+- Never touch whoop-pipeline's files, user or services from this repo.
+- No new ports; the API binds to 127.0.0.1 and is reached through an SSH tunnel.
+- This repo is meant to be public: no user names, hostnames, IPs or emails in committed
+  files (use `<user>@<pi>.local`), and no real merchant names.

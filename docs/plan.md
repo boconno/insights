@@ -1,0 +1,28 @@
+# Build plan
+
+Each step is one commit (or a small set) reviewed before the next. Decisions behind the
+steps are in [`adr/`](adr/README.md).
+
+| # | Step | Repo | Runs on | State |
+|---|---|---|---|---|
+| 1 | Commit the ADRs; scaffold this repo (uv, lint, tests, CI, secrets scan) | insights | Mac | in review |
+| 2 | Synthetic data generator for the amex and radar contract marts | insights | Mac, CI | next |
+| 3 | MetricFlow spike, then semantic models and sensitivity tags in amex | amex-pipeline | Mac (synthetic) | |
+| 4 | Model contracts and Parquet export of contract marts | amex-pipeline | Mac, then Pi | |
+| 5 | Metrics API with tests and its JSON contract | insights | Mac (synthetic) | |
+| 6 | Deploy the API on the Pi; onboard it to pipeline-monitor | insights | Pi | |
+| 7 | Per-project dashboard tabs reading the API | Mac app | Mac | |
+| 8 | Local model and chat pane, charts from the same renderer | insights | Mac | |
+| 9 | radar-activity to dbt, then its metrics | radar-activity | Mac, then Pi | |
+| 10 | WHOOP metrics, in a whoop-pipeline session | whoop-pipeline | Mac, then Pi | |
+| 11 | Cross-domain models and correlation metrics | insights | Mac, then Pi | |
+| 12 | Findings: public transform, question files, LLM draft and approval, push to the website | insights, website | Pi, Mac, Cloudflare | |
+| 13 | Docker Compose demo and CI badges | insights | CI | |
+
+## Open questions
+
+| Question | Current answer | Blocks |
+|---|---|---|
+| First published finding | "Does poor sleep change next-day spending?", once about 90 nights are on record | step 12 |
+| TV genre vs heart rate | Start with genre vs that night's sleep and next-day HRV; live heart rate would need a new source (ADR 013) | TV findings |
+| MetricFlow on DuckDB and Pi memory | Spike in step 3; fallback is Boring Semantic Layer | step 3 |
