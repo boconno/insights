@@ -1,0 +1,82 @@
+version: 2
+
+# Living-room activity metrics, defined once (ADR 004). The domain publishes counts; the
+# shares and averages are ratios of sums here, so they stay right over any period.
+semantic_models:
+  - name: radar_hourly_activity
+    description: Radar activity per recorded hour.
+    model: ref('stg_radar__hourly_activity')
+    defaults:
+      agg_time_dimension: activity_date
+    entities:
+      - name: activity
+        type: primary
+        expr: "cast(hour_start_utc as varchar)"
+    dimensions:
+      - name: activity_date
+        type: time
+        type_params: {time_granularity: day}
+      - name: part_of_day
+        type: categorical
+        expr: >-
+          case
+            when local_hour between 5 and 11 then 'morning'
+            when local_hour between 12 and 16 then 'afternoon'
+            when local_hour between 17 and 21 then 'evening'
+            else 'night'
+          end
+      - name: is_weekend
+        type: categorical
+        expr: "isodow(activity_date) >= 6"
+    measures:
+      - name: present_frames_x100
+        description: Frames with someone present, times 100 (so the ratio is a percent).
+        agg: sum
+        expr: "present_frames * 100.0"
+      - name: presence_frames
+        agg: sum
+      - name: target_frames
+        agg: sum
+      - name: lab_frames
+        agg: sum
+      - name: hours_recorded
+        agg: sum
+        expr: "1"
+
+metrics:
+  - name: presence_share
+    label: Time someone was in the room
+    description: >-
+      Percent of recorded time someone was in the living room (inside the radar's presence
+      box). Use for "when am I home or in the living room".
+    type: ratio
+    type_params: {numerator: radar_present_frames_x100, denominator: radar_presence_frames}
+  - name: people_tracked
+    label: People tracked
+    description: Average number of people in the living room over recorded time.
+    type: ratio
+    type_params: {numerator: radar_target_frames, denominator: radar_lab_frames}
+  - name: hours_recorded
+    label: Hours recorded
+    description: Hours the radar recorded. Fewer than 24 a day means gaps in the data.
+    type: simple
+    type_params: {measure: hours_recorded}
+
+  # Building blocks for the ratios above. Not in the API's allowlist (raw frame counts
+  # mean little on their own).
+  - name: radar_present_frames_x100
+    label: Present frames x100
+    type: simple
+    type_params: {measure: present_frames_x100}
+  - name: radar_presence_frames
+    label: Presence frames
+    type: simple
+    type_params: {measure: presence_frames}
+  - name: radar_target_frames
+    label: Target frames
+    type: simple
+    type_params: {measure: target_frames}
+  - name: radar_lab_frames
+    label: Lab frames
+    type: simple
+    type_params: {measure: lab_frames}

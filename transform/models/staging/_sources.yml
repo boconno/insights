@@ -10,3 +10,13 @@ sources:
     tables:
       - name: fct_daily_spend_by_category
         description: Copy of the contract in contracts/amex/fct_daily_spend_by_category.json.
+
+  - name: radar
+    description: >
+      radar-activity's contract mart, read from its Parquet export (ADR 003). Locally and
+      in CI it's synthetic (`insights synth`, ADR 007).
+    config:
+      external_location: "read_parquet('{{ env_var('INSIGHTS_PARQUET_ROOT', 'out/synthetic') }}/radar/{name}.parquet')"
+    tables:
+      - name: fct_hourly_activity
+        description: Copy of the contract in contracts/radar/fct_hourly_activity.json.

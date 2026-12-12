@@ -66,6 +66,9 @@ def _validate(q: Query) -> None:
     allowed = set.intersection(*(set(catalog.METRICS[m].dimensions) for m in q.metrics))
     if q.group_by is not None and q.group_by not in allowed:
         raise ApiError(400, "unknown_dimension", "group_by")
+    if (q.group_by or q.filter) and len({catalog.METRICS[m].domain for m in q.metrics}) > 1:
+        # One dimension can't split two sources; ask for each domain separately.
+        raise ApiError(400, "mixed_domains", "metrics")
     if q.end < q.start:
         raise ApiError(400, "end_before_start", "end")
     if (q.end - q.start).days > MAX_WINDOW_DAYS:
@@ -79,11 +82,15 @@ def _validate(q: Query) -> None:
             raise ApiError(400, "bad_filter_values", "filter")
 
 
+def _domain(q: Query) -> str:
+    return catalog.METRICS[q.metrics[0]].domain
+
+
 def _where(q: Query) -> list[str]:
     # Values are identifiers (checked above), so quoting them is safe.
     clauses = []
     for dim, values in sorted(q.filter.items()):
-        semantic = catalog.DIMENSIONS[dim].semantic_name
+        semantic = catalog.DIMENSIONS[dim].semantic_name(_domain(q))
         listed = ", ".join(f"'{v}'" for v in sorted(set(values)))
         clauses.append(f"{{{{ Dimension('{semantic}') }}}} IN ({listed})")
     return clauses
@@ -120,7 +127,8 @@ def run_query(metrics, q: Query) -> dict:
     _validate(q)
     dim = catalog.DIMENSIONS[q.group_by] if q.group_by else None
     time_col = f"metric_time__{q.grain}"
-    group_by = [time_col] + ([dim.semantic_name] if dim else [])
+    semantic_dim = dim.semantic_name(_domain(q)) if dim else None
+    group_by = [time_col] + ([semantic_dim] if semantic_dim else [])
     result = metrics.query(
         q.metrics,
         group_by=group_by,
@@ -135,7 +143,7 @@ def run_query(metrics, q: Query) -> dict:
         points = []
         for row in result.rows:
             t = _time(row[index[time_col]])
-            key = _key(dim, row[index[dim.semantic_name]]) if dim else None
+            key = _key(dim, row[index[semantic_dim]]) if dim else None
             value = _number(row[index[name]])
             if t is None or value is None or (dim is not None and key is None):
                 continue  # no data for that bucket, or a value outside the contract
@@ -164,6 +172,7 @@ def describe(metrics) -> dict:
                 "label": labels.get(spec.name, {}).get("label"),
                 "description": labels.get(spec.name, {}).get("description"),
                 "dimensions": list(spec.dimensions),
+                "additive": spec.additive,
             }
             for spec in catalog.METRICS.values()
         ],

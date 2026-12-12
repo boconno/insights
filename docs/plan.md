@@ -13,7 +13,7 @@ steps are in [`adr/`](adr/README.md).
 | 6 | Deploy the API on the Pi (with amex step 4 and the export folder); onboard it to pipeline-monitor (ADR 015, [deploy guide](../deploy/raspberry-pi/README.md)) | insights | Pi | files in review |
 | 7 | Per-project dashboard tabs reading the API | pipeline-monitor (Mac app) | Mac | built (pipeline-monitor 44aa7b9); live once step 6 serves |
 | 8 | Local model and chat pane, charts from the same renderer (in the Mac app: ADR 009, amended) | pipeline-monitor (Mac app) | Mac | built; live once step 6 serves |
-| 9 | radar-activity to dbt, then its metrics | radar-activity | Mac, then Pi | |
+| 9 | radar-activity to dbt (landing counts, daily transform timer, contract mart, export), then its metrics here (presence share, people tracked, hours recorded; `additive` in the catalogue) | radar-activity, insights | Mac, then Pi | built; deploys with radar's deploy step 5 |
 | 10 | WHOOP metrics, in a whoop-pipeline session | whoop-pipeline | Mac, then Pi | |
 | 11 | Cross-domain models and correlation metrics | insights | Mac, then Pi | |
 | 12 | Findings: public transform, question files, LLM draft and approval, push to the website | insights, website | Pi, Mac, Cloudflare | |

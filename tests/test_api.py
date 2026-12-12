@@ -41,6 +41,7 @@ def test_catalogue_lists_only_the_allowlist(client):
     net = next(m for m in body["metrics"] if m["name"] == "net_spend")
     assert net["unit"] == "usd" and net["label"] == "Net spend" and net["description"]
     assert set(net["dimensions"]) == {"category", "category_group", "is_weekend"}
+    assert net["additive"] is True
 
 
 def test_monthly_total_matches_direct_sql(client, built):
@@ -131,6 +132,12 @@ def test_points_follow_the_summary_contract(client):
             "unknown_filter",
             "filter",
         ),
+        (
+            {"metrics": ["net_spend", "presence_share"], "group_by": "is_weekend"},
+            400,
+            "mixed_domains",
+            "metrics",
+        ),
         ({"metrics": ["net_spend"], "sql": "select 1"}, 422, "invalid_request", "sql"),
         ({"metrics": ["net_spend"], "grain": "hour"}, 422, "invalid_request", "grain"),
         ({"metrics": []}, 422, "invalid_request", "metrics"),
@@ -186,3 +193,50 @@ def test_writes_the_monitor_status_at_startup(built, tmp_path, monkeypatch):
     [run] = json.loads((tmp_path / "status.json").read_text())["runs"]
     # The synthetic export was written just now (fresh); the query runs end to end.
     assert run["status"] == "success", run
+
+
+# --- radar -----------------------------------------------------------------------------
+
+
+def test_radar_presence_by_part_of_day(client, built):
+    body = post(client, metrics=["presence_share"], group_by="part_of_day").json()
+    [series] = body["series"]
+    assert series["unit"] == "percent"
+    assert {k for _, k, _ in series["points"]} == {"morning", "afternoon", "evening", "night"}
+    assert all(0 <= v <= 100 for _, _, v in series["points"])
+    want = direct(
+        built.radar,
+        "SELECT 100.0 * sum(present_frames) / sum(presence_frames) FROM MART"
+        " WHERE activity_date BETWEEN '2026-02-01' AND '2026-02-28'"
+        " AND local_hour BETWEEN 17 AND 21",
+    )[0][0]
+    feb_evening = next(v for t, k, v in series["points"] if t == "2026-02-01" and k == "evening")
+    assert feb_evening == pytest.approx(float(want), abs=1e-3)
+
+
+def test_is_weekend_works_for_each_domain(client):
+    for metric in ("net_spend", "presence_share"):
+        [series] = post(client, metrics=[metric], group_by="is_weekend").json()["series"]
+        assert {k for _, k, _ in series["points"]} == {"weekday", "weekend"}
+
+
+def test_two_domains_by_month_without_a_split(client):
+    body = post(client, metrics=["net_spend", "presence_share"]).json()
+    spend, presence = body["series"]
+    assert [t for t, _, _ in spend["points"]] == [t for t, _, _ in presence["points"]]
+    assert len(spend["points"]) == 4
+
+
+def test_ratio_metrics_are_marked_not_additive():
+    """Every ratio metric in the semantic layer is additive=False in the catalogue."""
+    import yaml
+
+    from insights.semantic import TRANSFORM_DIR
+
+    ratios = set()
+    for path in (TRANSFORM_DIR / "models" / "semantic").glob("*.yml"):
+        for m in yaml.safe_load(path.read_text()).get("metrics", []):
+            if m["type"] != "simple":
+                ratios.add(m["name"])
+    for spec in catalog.METRICS.values():
+        assert spec.additive == (spec.name not in ratios), spec.name

@@ -20,7 +20,7 @@ There is no `--host` option.
 | Method and path | Returns |
 |---|---|
 | `GET /v1/health` | `{"status": "ok", "schema_version": 1}` |
-| `GET /v1/metrics` | the catalogue: grains, and each metric's `name`, `domain`, `unit`, `label`, `description`, `dimensions` |
+| `GET /v1/metrics` | the catalogue: grains, and each metric's `name`, `domain`, `unit`, `label`, `description`, `dimensions`, `additive` (false for ratios such as shares and averages: don't add or stack their points; ask at a coarser grain for a whole period) |
 | `POST /v1/query` | series for a query (below) |
 | `GET /v1/openapi.json` | the OpenAPI description (no interactive docs page) |
 
@@ -68,7 +68,7 @@ One series per requested metric, in request order. Points are `[time, key, value
 same shape as pipeline-monitor's summary contract: `time` is the bucket's first day,
 `key` is a dimension value as an identifier (or `null` with no `group_by`), and `value`
 is a finite number. A missing point means no data for that bucket (for example an
-average with no purchases). At most 5,000 points per series. Units: `usd` or `count`.
+average with no purchases). At most 5,000 points per series. Units: `usd`, `count` or `percent` (0 to 100).
 
 ## Errors
 
@@ -76,7 +76,7 @@ Errors name a code and a field, never a value, SQL or database message.
 
 | Status | `error` | When |
 |---|---|---|
-| 400 | `unknown_metric`, `duplicate_metric`, `unknown_dimension`, `end_before_start`, `window_too_long`, `unknown_filter`, `bad_filter_values`, `too_many_points` | a request the catalogue or limits don't allow |
+| 400 | `unknown_metric`, `duplicate_metric`, `unknown_dimension`, `end_before_start`, `window_too_long`, `unknown_filter`, `bad_filter_values`, `too_many_points`, `mixed_domains` | a request the catalogue or limits don't allow (`mixed_domains`: a split or filter over metrics from more than one domain; ask per domain) |
 | 422 | `invalid_request` | wrong types, missing or unknown fields |
 | 500 | `query_failed` | anything unexpected (logged by exception type only) |
 | 504 | `query_timeout` | a query over 10 seconds |

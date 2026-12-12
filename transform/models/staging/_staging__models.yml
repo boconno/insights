@@ -32,3 +32,47 @@ models:
       - name: net_spend
         data_type: decimal(12,2)
         meta: {sensitivity: internal}
+
+  - name: stg_radar__hourly_activity
+    description: >
+      Activity in the living room, one row per recorded hour (sparse: no row when nothing
+      was recorded). Counts only. Enforced contract mirrors
+      contracts/radar/fct_hourly_activity.json.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: hour_start_utc
+        data_type: timestamp
+        constraints: [{type: not_null}]
+        meta: {sensitivity: internal}
+      - name: hour_start_local
+        data_type: timestamp
+        constraints: [{type: not_null}]
+        meta: {sensitivity: internal}
+      - name: activity_date
+        data_type: date
+        constraints: [{type: not_null}]
+        meta: {sensitivity: internal}
+      - name: local_hour
+        data_type: integer
+        constraints: [{type: not_null}]
+        meta: {sensitivity: internal}
+      - name: frames
+        data_type: bigint
+        meta: {sensitivity: internal}
+      - name: lab_frames
+        data_type: bigint
+        meta: {sensitivity: internal}
+      - name: presence_frames
+        data_type: bigint
+        meta: {sensitivity: internal}
+      - name: present_frames
+        data_type: bigint
+        meta: {sensitivity: internal}
+      - name: target_frames
+        data_type: bigint
+        meta: {sensitivity: internal}
+      - name: skipped_frames
+        data_type: bigint
+        meta: {sensitivity: internal}

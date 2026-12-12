@@ -37,3 +37,20 @@ def test_amex_categories_match_the_domain():
 def test_every_column_has_a_known_sensitivity_tier():
     contract = load_contract("amex", "fct_daily_spend_by_category")
     assert {c.sensitivity for c in contract.columns} <= {"internal", "restricted"}
+
+
+RADAR_DIR = Path(
+    os.environ.get("RADAR_ACTIVITY_DIR", Path(__file__).resolve().parents[2] / "radar-activity")
+)
+RADAR_MARTS_YML = RADAR_DIR / "transform" / "models" / "marts" / "_marts__models.yml"
+
+
+@pytest.mark.skipif(not RADAR_MARTS_YML.is_file(), reason="no radar-activity checkout")
+def test_radar_hourly_mart_matches_the_domain():
+    (model,) = yaml.safe_load(RADAR_MARTS_YML.read_text())["models"]
+    contract = load_contract("radar", "fct_hourly_activity")
+    assert model["name"] == contract.mart
+    assert model["config"]["contract"]["enforced"] is True
+    assert model["meta"]["grain"] == list(contract.grain)
+    domain_cols = [(c["name"], c["data_type"], c["meta"]["sensitivity"]) for c in model["columns"]]
+    assert domain_cols == [(c.name, c.type, c.sensitivity) for c in contract.columns]

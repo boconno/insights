@@ -1,0 +1,19 @@
+{
+  "domain": "radar",
+  "mart": "fct_hourly_activity",
+  "source": "radar-activity transform/models/marts/_marts__models.yml (plan step 9)",
+  "grain": ["hour_start_utc"],
+  "dense": false,
+  "columns": [
+    {"name": "hour_start_utc", "type": "timestamp", "sensitivity": "internal"},
+    {"name": "hour_start_local", "type": "timestamp", "sensitivity": "internal"},
+    {"name": "activity_date", "type": "date", "sensitivity": "internal"},
+    {"name": "local_hour", "type": "integer", "sensitivity": "internal"},
+    {"name": "frames", "type": "bigint", "sensitivity": "internal"},
+    {"name": "lab_frames", "type": "bigint", "sensitivity": "internal"},
+    {"name": "presence_frames", "type": "bigint", "sensitivity": "internal"},
+    {"name": "present_frames", "type": "bigint", "sensitivity": "internal"},
+    {"name": "target_frames", "type": "bigint", "sensitivity": "internal"},
+    {"name": "skipped_frames", "type": "bigint", "sensitivity": "internal"}
+  ]
+}

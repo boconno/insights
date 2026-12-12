@@ -16,7 +16,20 @@ def direct(parquet, sql):
 
 def test_catalogue(built):
     metrics = built.metrics
-    assert metrics.names() == ["avg_purchase", "gross_spend", "net_spend", "purchases", "refunds"]
+    assert metrics.names() == [
+        "avg_purchase",
+        "gross_spend",
+        "hours_recorded",
+        "net_spend",
+        "people_tracked",
+        "presence_share",
+        "purchases",
+        "radar_lab_frames",
+        "radar_presence_frames",
+        "radar_present_frames_x100",
+        "radar_target_frames",
+        "refunds",
+    ]
 
 
 def test_monthly_by_group_matches_direct_sql(built):
@@ -78,3 +91,49 @@ def test_catalogue_holds_views_not_data(built):
         " WHERE table_catalog = 'insights'"
     ).rows
     assert tables and all(kind == "VIEW" for _, kind in tables)
+
+
+# --- radar -----------------------------------------------------------------------------
+
+
+def test_presence_share_by_part_of_day_matches_direct_sql(built):
+    result = built.metrics.query(
+        ["presence_share", "people_tracked", "hours_recorded"],
+        group_by=["activity__part_of_day"],
+        order_by=["activity__part_of_day"],
+    )
+    want = direct(
+        built.radar,
+        "SELECT CASE WHEN local_hour BETWEEN 5 AND 11 THEN 'morning'"
+        " WHEN local_hour BETWEEN 12 AND 16 THEN 'afternoon'"
+        " WHEN local_hour BETWEEN 17 AND 21 THEN 'evening' ELSE 'night' END AS part,"
+        " 100.0 * sum(present_frames) / sum(presence_frames),"
+        " sum(target_frames) / sum(lab_frames), count(*)"
+        " FROM MART GROUP BY ALL ORDER BY ALL",
+    )
+    assert len(result.rows) == len(want) == 4
+    for (part, share, people, hours), (w_part, w_share, w_people, w_hours) in zip(
+        result.rows, want, strict=True
+    ):
+        assert part == w_part
+        assert float(share) == pytest.approx(float(w_share))
+        assert float(people) == pytest.approx(float(w_people))
+        assert int(hours) == w_hours
+
+
+def test_radar_days_follow_local_dates(built):
+    result = built.metrics.query(
+        ["hours_recorded"],
+        group_by=["metric_time__day"],
+        start=date(2026, 3, 1),
+        end=date(2026, 3, 10),
+        order_by=["metric_time__day"],
+    )
+    want = direct(
+        built.radar,
+        "SELECT activity_date, count(*) FROM MART"
+        " WHERE activity_date BETWEEN '2026-03-01' AND '2026-03-10' GROUP BY 1 ORDER BY 1",
+    )
+    assert [(d.date(), int(h)) for d, h in result.rows] == want
+    # 2026-03-08: clocks go forward, so that local day has at most 23 hours.
+    assert dict(want)[date(2026, 3, 8)] <= 23

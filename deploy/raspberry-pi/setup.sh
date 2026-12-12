@@ -22,7 +22,7 @@ SERVICE=insights-api
 EXPORT_GROUP=platform-export
 EXPORT_ROOT=/var/lib/platform-export
 # <domain> <the domain's service user>: the users that write each export folder.
-DOMAINS="amex amex"
+DOMAINS="amex amex radar radar"
 TUNNEL_USER=metrics-tunnel
 TUNNEL_HOME=/var/lib/metrics-tunnel
 API_PORT=8765

@@ -7,15 +7,22 @@ from datetime import date
 from pathlib import Path
 
 from insights.contracts import load_contract
-from insights.synthetic import amex
+from insights.synthetic import amex, radar
 from insights.synthetic.write import write_parquet
+
+# Each domain's synthetic generator, by contract (ADR 007).
+GENERATORS = {
+    ("amex", "fct_daily_spend_by_category"): amex.generate,
+    ("radar", "fct_hourly_activity"): radar.generate,
+}
 
 
 def _synth(args: argparse.Namespace) -> None:
-    contract = load_contract("amex", "fct_daily_spend_by_category")
-    rows = amex.generate(args.start, args.days, args.seed)
-    path = write_parquet(contract, rows, args.out)
-    print(f"wrote {len(rows)} rows to {path}")
+    for (domain, mart), generate in GENERATORS.items():
+        contract = load_contract(domain, mart)
+        rows = generate(args.start, args.days, args.seed)
+        path = write_parquet(contract, rows, args.out)
+        print(f"wrote {len(rows)} rows to {path}")
 
 
 def _build(_args: argparse.Namespace) -> None:
