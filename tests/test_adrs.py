@@ -29,3 +29,9 @@ def test_index_links_every_adr():
     index = (ADR_DIR / "README.md").read_text(encoding="utf-8")
     for path in adr_files():
         assert f"]({path.name})" in index, f"{path.name} missing from docs/adr/README.md"
+
+
+def test_readme_links_every_adr():
+    readme = (ADR_DIR.parent.parent / "README.md").read_text(encoding="utf-8")
+    for path in adr_files():
+        assert f"(docs/adr/{path.name})" in readme, f"{path.name} missing from README.md"
