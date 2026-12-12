@@ -1,0 +1,16 @@
+{
+  "domain": "amex",
+  "mart": "fct_daily_spend_by_category",
+  "source": "amex-pipeline transform/models/marts/_marts__models.yml at d741a87",
+  "grain": ["spend_date", "category"],
+  "dense": true,
+  "columns": [
+    {"name": "spend_date", "type": "date", "sensitivity": "internal"},
+    {"name": "category", "type": "varchar", "sensitivity": "internal"},
+    {"name": "category_group", "type": "varchar", "sensitivity": "internal"},
+    {"name": "purchase_count", "type": "integer", "sensitivity": "internal"},
+    {"name": "gross_spend", "type": "decimal(12,2)", "sensitivity": "internal"},
+    {"name": "refunds", "type": "decimal(12,2)", "sensitivity": "internal"},
+    {"name": "net_spend", "type": "decimal(12,2)", "sensitivity": "internal"}
+  ]
+}

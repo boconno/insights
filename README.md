@@ -88,4 +88,7 @@ uv sync
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run pre-commit install   # secrets scan and lint on every commit
+uv run insights synth       # synthetic contract marts in out/synthetic/<domain>/<mart>.parquet
 ```
+
+The domain contracts this repo consumes are copied into [`contracts/`](contracts/README.md).

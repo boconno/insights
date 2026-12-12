@@ -5,9 +5,9 @@ steps are in [`adr/`](adr/README.md).
 
 | # | Step | Repo | Runs on | State |
 |---|---|---|---|---|
-| 1 | Commit the ADRs; scaffold this repo (uv, lint, tests, CI, secrets scan) | insights | Mac | in review |
-| 2 | Synthetic data generator for the amex and radar contract marts | insights | Mac, CI | next |
-| 3 | MetricFlow spike, then semantic models and sensitivity tags in amex | amex-pipeline | Mac (synthetic) | |
+| 1 | Commit the ADRs; scaffold this repo (uv, lint, tests, CI, secrets scan) | insights | Mac | done (7a791a1) |
+| 2 | Synthetic data generator, starting with amex's grain mart (radar and WHOOP join when their contracts exist, steps 9 and 10) | insights | Mac, CI | done |
+| 3 | MetricFlow spike, then semantic models and sensitivity tags in amex | amex-pipeline | Mac (synthetic) | next |
 | 4 | Model contracts and Parquet export of contract marts | amex-pipeline | Mac, then Pi | |
 | 5 | Metrics API with tests and its JSON contract | insights | Mac (synthetic) | |
 | 6 | Deploy the API on the Pi; onboard it to pipeline-monitor | insights | Pi | |
