@@ -11,6 +11,17 @@ Raspberry Pi. This repo sits on top of them:
 - **Published findings:** a question, supporting charts in relative terms only, and a
   reviewed takeaway.
 
+It's the platform layer for my other projects:
+[amex-pipeline](https://github.com/boconno/amex-pipeline) (card spending, the first
+domain wired in), [whoop-pipeline](https://github.com/boconno/whoop-pipeline) and
+[radar-activity](https://github.com/boconno/radar-activity) (joining in later steps), with
+run health in [pipeline-monitor](https://github.com/boconno/pipeline-monitor).
+
+**Built with:** Python, [dbt](https://www.getdbt.com/) (SQL models with enforced
+contracts), [MetricFlow](https://github.com/dbt-labs/metricflow) (dbt's open-source
+semantic layer), [DuckDB](https://duckdb.org/) over Parquet,
+[FastAPI](https://fastapi.tiangolo.com/), uv, pytest, systemd.
+
 Everything here runs on synthetic data. Real data never leaves the Pi except as
 relative, delayed, coarse values approved for publication
 ([ADR 010](docs/adr/010-public-data-policy.md)).
