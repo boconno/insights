@@ -58,6 +58,11 @@ METRICS = {
 }
 
 
+# The Parquet exports the API depends on (relative to INSIGHTS_PARQUET_ROOT), checked
+# for freshness by the hourly self-check.
+EXPORTS = ["amex/fct_daily_spend_by_category.parquet"]
+
+
 def check(semantic_metric_names: list[str]) -> None:
     """Fail fast if the allowlist names something the semantic layer doesn't have."""
     missing = sorted(set(METRICS) - set(semantic_metric_names))

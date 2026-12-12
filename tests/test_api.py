@@ -169,3 +169,20 @@ def test_startup_fails_if_the_allowlist_names_a_missing_metric(built, monkeypatc
 def test_no_interactive_docs(client):
     assert client.get("/docs").status_code == 404
     assert client.get("/v1/openapi.json").status_code == 200
+
+
+def test_writes_the_monitor_status_at_startup(built, tmp_path, monkeypatch):
+    monkeypatch.setenv("INSIGHTS_STATUS_DIR", str(tmp_path))
+    monkeypatch.setenv("INSIGHTS_PARQUET_ROOT", str(built.parquet.parent.parent))
+    with TestClient(create_app(built.metrics)):
+        for _ in range(50):
+            if (tmp_path / "status.json").exists():
+                break
+            import time
+
+            time.sleep(0.05)
+    import json
+
+    [run] = json.loads((tmp_path / "status.json").read_text())["runs"]
+    # The synthetic export was written just now (fresh); the query runs end to end.
+    assert run["status"] == "success", run

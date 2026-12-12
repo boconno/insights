@@ -19,8 +19,15 @@ def _synth(args: argparse.Namespace) -> None:
 
 
 def _build(_args: argparse.Namespace) -> None:
-    from insights import semantic
+    from insights import semantic, status
+    from insights.api import catalog
 
+    root = status.parquet_root()
+    if root is not None:
+        missing = [e for e in catalog.EXPORTS if not (root / e).is_file()]
+        if missing:
+            # On the Pi, systemd retries until the domains' first exports exist.
+            raise SystemExit(f"waiting for exports: {', '.join(missing)}")
     semantic.build()
     print("built the semantic layer")
 

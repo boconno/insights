@@ -40,6 +40,8 @@ cross-domain models, local-LLM chatbot and published findings. Decisions:
 - Raspberry Pi: follow `~/.claude/CLAUDE.md` and the `pi-security` skill. The user runs
   every command on the Pi; give exact commands and say which output is safe to paste.
 - Never touch whoop-pipeline's files, user or services from this repo.
-- No new ports; the API binds to 127.0.0.1 and is reached through an SSH tunnel.
+- No new ports; the API binds to 127.0.0.1 and is reached through the `metrics-tunnel`
+  login, whose key can only forward to 127.0.0.1:8765 (ADR 015). Deploy guide:
+  `deploy/raspberry-pi/README.md`. Run `tests/test_deploy.py` after changing deploy files.
 - This repo is meant to be public: no user names, hostnames, IPs or emails in committed
   files (use `<user>@<pi>.local`), and no real merchant names.

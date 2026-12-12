@@ -53,7 +53,7 @@ Development runs the same stack on synthetic data on a laptop or in CI
 | Transform | dbt staging → intermediate → marts, with enforced contracts | [002](docs/adr/002-dbt-model-contracts.md) |
 | Semantics | Each metric defined once, in this repo, over the domains' published marts | [004](docs/adr/004-semantic-layer.md), [014](docs/adr/014-semantic-layer-spike.md) |
 | Cross-domain | Day-grain joins and cross-domain metrics, in this repo | [006](docs/adr/006-consumer-project.md) |
-| Serving | One read-only metrics API, reached through an SSH tunnel | [005](docs/adr/005-metrics-api.md) |
+| Serving | One read-only metrics API, reached through an SSH tunnel | [005](docs/adr/005-metrics-api.md), [015](docs/adr/015-api-on-the-pi.md) |
 | Consumers | Dashboard and chatbot (real totals, memory only); website findings (relative only) | [009](docs/adr/009-chatbot.md), [010](docs/adr/010-public-data-policy.md), [013](docs/adr/013-published-findings.md) |
 | Governance | Sensitivity tier on every column, checked in CI | [008](docs/adr/008-sensitivity-tiers.md) |
 | Delivery | Hardened systemd in production, Docker Compose demo, CI on synthetic data | [011](docs/adr/011-packaging-and-ci.md) |
@@ -79,6 +79,7 @@ alternatives considered and consequences. Full index: [`docs/adr/`](docs/adr/REA
 | [012](docs/adr/012-right-sized-tools.md) | Right-sized tools, and the triggers for scaling up |
 | [013](docs/adr/013-published-findings.md) | The website publishes findings: question, relative charts, approved takeaway |
 | [014](docs/adr/014-semantic-layer-spike.md) | Semantic models live in this repo, over the Parquet exports (spike results) |
+| [015](docs/adr/015-api-on-the-pi.md) | The metrics API on the Pi: TCP loopback and a tunnel-only login |
 
 ## Development
 
@@ -94,5 +95,7 @@ uv run insights build       # semantic layer: dbt views over the Parquet, in out
 uv run insights query --metrics net_spend,purchases --group-by metric_time__month,spend__category_group
 uv run insights serve       # metrics API on 127.0.0.1:8765 (contract: docs/api-contract.md)
 ```
+
+Running it on the Pi: [`deploy/raspberry-pi/`](deploy/raspberry-pi/README.md).
 
 The domain contracts this repo consumes are copied into [`contracts/`](contracts/README.md).

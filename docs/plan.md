@@ -10,7 +10,7 @@ steps are in [`adr/`](adr/README.md).
 | 3 | MetricFlow spike (ADR 014), then the semantic layer for amex metrics | insights | Mac (synthetic) | done |
 | 4 | Sensitivity tags and Parquet export of contract marts (model contracts already exist) | amex-pipeline | Mac, then Pi | built; deploys with step 6 |
 | 5 | Metrics API with tests and its JSON contract ([api-contract.md](api-contract.md)) | insights | Mac (synthetic) | done |
-| 6 | Deploy the API on the Pi (with amex step 4 and the export folder); onboard it to pipeline-monitor | insights | Pi | next |
+| 6 | Deploy the API on the Pi (with amex step 4 and the export folder); onboard it to pipeline-monitor (ADR 015, [deploy guide](../deploy/raspberry-pi/README.md)) | insights | Pi | files in review |
 | 7 | Per-project dashboard tabs reading the API | Mac app | Mac | |
 | 8 | Local model and chat pane, charts from the same renderer | insights | Mac | |
 | 9 | radar-activity to dbt, then its metrics | radar-activity | Mac, then Pi | |

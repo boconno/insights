@@ -21,6 +21,7 @@ edited after acceptance except to mark them superseded; a change is a new record
 | [012](012-right-sized-tools.md) | Right-sized tools, and the triggers for scaling up | Accepted |
 | [013](013-published-findings.md) | The website publishes findings: question, relative charts, approved takeaway | Accepted |
 | [014](014-semantic-layer-spike.md) | Semantic models live in this repo, over the Parquet exports | Accepted |
+| [015](015-api-on-the-pi.md) | The metrics API on the Pi: TCP loopback and a tunnel-only login | Accepted |
 
 All records were accepted on 2026-12-12.
 
@@ -34,6 +35,6 @@ All records were accepted on 2026-12-12.
 | Transform | dbt staging → intermediate → marts, with model contracts | 002 |
 | Semantics | Metrics and dimensions in YAML in this repo, over the domains' Parquet | 004, 014 |
 | Cross-domain | This repo: day-grain joins and cross-domain metrics | 006 |
-| Serving | Read-only metrics API on the Pi at 127.0.0.1, reached through an SSH tunnel | 005 |
+| Serving | Read-only metrics API on the Pi at 127.0.0.1, reached through an SSH tunnel | 005, 015 |
 | Consumers | Mac dashboard and chatbot (real totals) · website findings (relative only) | 009, 010, 013 |
 | Cross-cutting | Sensitivity tiers · dev/prod environments · CI and packaging · run health in pipeline-monitor | 007, 008, 011 |

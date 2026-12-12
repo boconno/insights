@@ -1,0 +1,70 @@
+# The platform's read-only metrics API (insights ADR 005, 015).
+# Installed to /etc/systemd/system/ by setup.sh.
+[Unit]
+Description=insights: read-only metrics API on 127.0.0.1
+# The Pi has no battery-backed clock: wait for network time so the status file is right.
+Wants=time-sync.target
+After=time-sync.target network.target
+# Keep retrying (every RestartSec) until the domains' first exports exist.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=insights
+Group=insights
+# Read the domains' Parquet exports. Only this service gets the group.
+SupplementaryGroups=platform-export
+WorkingDirectory=/opt/insights
+EnvironmentFile=/etc/insights/settings.env
+# Build the catalogue (views over the Parquet) in its own process, then serve read-only.
+# The build waits for missing exports by failing; systemd retries every RestartSec.
+ExecStartPre=/opt/insights/.venv/bin/insights build
+ExecStart=/opt/insights/.venv/bin/insights serve --port ${INSIGHTS_API_PORT}
+Restart=on-failure
+RestartSec=300
+
+# Private state: the catalogue and dbt logs in /var/lib/insights, owner-only.
+StateDirectory=insights
+StateDirectoryMode=0700
+UMask=0077
+
+# Shared Pi (4 GB): the API needs about 200 MB; cap it and yield CPU and disk.
+MemoryHigh=350M
+MemoryMax=600M
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+# Sandboxing: read-only system and code, writes only to its own folders, loopback only.
+NoNewPrivileges=yes
+ProtectSystem=strict
+# MetricFlow reads dbt's artifacts from <project>/target, so that one folder is writable.
+ReadWritePaths=/opt/insights/transform/target
+# pipeline-monitor's status folder. The leading '-': start even if it doesn't exist yet.
+ReadWritePaths=-/var/lib/pipeline-status/insights
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+IPAddressAllow=localhost
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# No MemoryDenyWriteExecute=: libffi callbacks in Python libraries can need W+X pages.
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

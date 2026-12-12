@@ -10,8 +10,8 @@ Never on a network address.
 
 | Mode | Command | Used for |
 |---|---|---|
-| TCP on `127.0.0.1` | `insights serve --port 8765` | development |
-| Unix socket, mode 0660 | `insights serve --socket /run/insights/api.sock` | the Pi: the Mac reaches it with `ssh -L 8765:/run/insights/api.sock <user>@<pi>.local`, and only the socket's group may connect |
+| TCP on `127.0.0.1` | `insights serve --port 8765` | development, and the Pi: the Mac reaches it through the `metrics-tunnel` login, whose key can forward only to `127.0.0.1:8765` ([ADR 015](adr/015-api-on-the-pi.md)) |
+| Unix socket, mode 0660 | `insights serve --socket <path>` | setups where the socket folder's permissions are the gate and no SSH forwarding is involved |
 
 There is no `--host` option.
 

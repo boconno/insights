@@ -25,6 +25,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from insights import status
 from insights.api import catalog
 
 log = logging.getLogger(__name__)
@@ -169,6 +170,14 @@ def describe(metrics) -> dict:
     }
 
 
+def _self_check_query(metrics) -> int:
+    """A tiny query through the whole stack; returns how many points came back."""
+    today = datetime.now(UTC).date()
+    q = Query(metrics=["purchases"], grain="month", start=today.replace(day=1), end=today)
+    body = run_query(metrics, q)
+    return len(body["series"][0]["points"])
+
+
 def create_app(metrics=None, on_shutdown=None) -> FastAPI:
     """The app. `metrics` is an insights.semantic.Metrics; loaded at startup if omitted.
     `on_shutdown` runs when the server stops (uvicorn re-raises SIGTERM after shutdown,
@@ -183,9 +192,31 @@ def create_app(metrics=None, on_shutdown=None) -> FastAPI:
 
             state["metrics"] = Metrics()
         catalog.check(state["metrics"].names())
+        stop = threading.Event()
+        monitor = None
+        directory = status.status_dir()
+        if directory is not None:
+            status_file = status.StatusFile(directory)
+
+            def check() -> None:
+                with lock:
+                    status.self_check(
+                        status_file,
+                        lambda: _self_check_query(state["metrics"]),
+                        status.parquet_root(),
+                        catalog.EXPORTS,
+                    )
+
+            monitor = threading.Thread(
+                target=status.run_hourly, args=(stop, check), name="status", daemon=True
+            )
+            monitor.start()
         try:
             yield
         finally:
+            stop.set()
+            if monitor is not None:
+                monitor.join(timeout=5)
             if on_shutdown is not None:
                 on_shutdown()
 
